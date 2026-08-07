@@ -1,1 +1,49 @@
-Welcome to the TradeNext wiki!
+# TradeNext Wiki
+
+Welcome to the **TradeNext** wiki — architecture & subsystem documentation for [TradeNext](https://github.com/luckyhegde6/TradeNext), a Next.js 16 + Prisma 7 + PostgreSQL (TimescaleDB) app for NSE (India) market data, portfolio management, capital gains tax, F&O analytics, dividends, rebalancing, alerts, and AI-driven daily recommendations.
+
+> These wiki pages mirror the subsystem deep-dives in `.agents/docs/` of the TradeNext repository. If code and wiki disagree, **trust the code** — then update the source doc.
+
+## Subsystem Deep-Dives
+
+| Page | Covers | Key Files |
+|------|--------|-----------|
+| [Architecture Overview](Architecture-Overview) | Whole-system flow: all subsystem flows, data pipeline, caching, security, deployment | `app/`, `lib/services/*`, `lib/nse-*` |
+| [Database ER Diagram](Database-ER-Diagram) | Complete ER diagram of all ~80 Prisma models + relationship clusters | `prisma/schema.prisma` |
+| [Daily Recommendations Engine](Daily-Recommendations-Engine) | Screener pipeline → dedup → ranking/cap → AI analysis → storage → Telegram broadcast → performance tracking | `lib/services/dailyRecommendationService.ts`, `lib/services/chartinkService.ts`, `lib/services/ai/recommendation-agent.ts`, `lib/services/ai/*` |
+| [Tasks, Cron & Workers](Tasks-Cron-Workers) | CronJob scheduling, WorkerTask queue, worker engine loop, heartbeat, task orchestration, task actions | `lib/services/worker/worker-engine.ts`, `lib/services/worker/worker-service.ts`, `lib/services/worker/task-orchestrator.ts`, `app/api/admin/workers/*`, `app/api/admin/cron/route.ts` |
+| [Monitoring & Logging](Monitoring-And-Logging) | DB-backed logs (serverless-safe), worker file logs, monitoring API tabs, AI monitoring, unified events, health metrics | `lib/services/db-logger.ts`, `lib/services/worker/worker-logger.ts`, `lib/services/ai/ai-monitoring.ts`, `app/api/admin/monitoring/route.ts`, `app/api/admin/ai/monitoring/route.ts`, `lib/services/unifiedEventService.ts`, `lib/services/systemHealthService.ts` |
+| [Alerts System](Alerts-System) | Price alerts (simple), rule engine (FilterGroup), delivery channels (email/webhook/telegram/in-app), events & delivery logs | `lib/alerts/alert-engine.ts`, `lib/alerts/delivery/index.ts`, `lib/alerts/delivery/{email,webhook,telegram}.ts`, `app/api/alerts/*` |
+
+## How to Use These Docs
+
+### For humans
+- Start with the **System Overview** and **Mermaid diagram** at the top of each page.
+- Read the **Step-by-step flow** for the exact sequence.
+- Jump to **Design Reasoning** for *why* decisions were made (e.g. why `runInChunks` instead of `$transaction`).
+
+### For AI agents
+- Read the doc **before editing** any file listed under "Key Files".
+- The **"Agent Hints"** sections list traps, gotchas, and naming conventions you must respect.
+- After changes, re-run: `npx tsc --noEmit -p tsconfig.json` and `npm run test`.
+
+## Diagram Conventions
+
+Mermaid diagrams in this repo use these conventions:
+
+```mermaid
+graph LR
+    A[Cron Scheduler<br/>60s loop] -->|"due job"| B[Spawn WorkerTask]
+```
+
+- `<br/>` for line breaks inside labels
+- `"quoted label"` when the label contains special chars like `|` or `→`
+- Sequence diagrams use `participant` aliases to keep names short
+
+## Related Repo Docs
+
+- [README](https://github.com/luckyhegde6/TradeNext/blob/main/README.md) — project overview, quick start, credentials
+- [AGENTS.md](https://github.com/luckyhegde6/TradeNext/blob/main/AGENTS.md) — agent development guide, version history, commands
+- [ARCHITECTURE.md](https://github.com/luckyhegde6/TradeNext/blob/main/ARCHITECTURE.md) — technical architecture
+- [docs/architecture.html](https://github.com/luckyhegde6/TradeNext/blob/main/docs/architecture.html) — interactive architecture doc with Mermaid
+- [TODO.md](https://github.com/luckyhegde6/TradeNext/blob/main/TODO.md) — implementation status checklist
