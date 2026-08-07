@@ -33,7 +33,7 @@ Mermaid diagrams in this repo use these conventions:
 
 ```mermaid
 graph LR
-    A[Cron Scheduler<br/>60s loop] -->|"due job"| B[Spawn WorkerTask]
+    A["Cron Scheduler<br/>60s loop"] -->|"due job"| B["Spawn WorkerTask"]
 ```
 
 - `<br/>` for line breaks inside labels

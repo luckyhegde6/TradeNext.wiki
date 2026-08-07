@@ -25,10 +25,10 @@ flowchart TD
     end
 
     subgraph "Consumers (Admin)"
-        MON[/api/admin/monitoring]
-        AIMON[/api/admin/ai/monitoring]
-        EVAPI[/api/system/events]
-        LOGS[/api/admin/logs]
+        MON["/api/admin/monitoring"]
+        AIMON["/api/admin/ai/monitoring"]
+        EVAPI["/api/system/events"]
+        LOGS["/api/admin/logs"]
     end
 
     API --> HTTP

@@ -13,7 +13,7 @@ erDiagram
     %% ===== Auth & Sessions =====
     User ||--o{ Post : "posts"
     User ||--o{ Portfolio : "portfolios"
-    User ||----o{ UserSession : "sessions"
+    User ||--o{ UserSession : "sessions"
     User ||--o{ RebalancerConfig : "rebalancerConfigs"
     User ||--o{ FOPosition : "foPositions"
     User ||--o{ AIAnalysis : "aiAnalyses"
