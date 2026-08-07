@@ -9,19 +9,19 @@
 ```mermaid
 flowchart TD
     subgraph "Producers"
-        API[API Routes<br/>nseFetch / actions]
-        WORKER[Worker Engine<br/>task execution]
-        AI[AI Agent Layer<br/>OpenRouter calls]
-        ALERT[Alert Engine<br/>evaluate + deliver]
+        API["API Routes<br/>nseFetch / actions"]
+        WORKER["Worker Engine<br/>task execution"]
+        AI["AI Agent Layer<br/>OpenRouter calls"]
+        ALERT["Alert Engine<br/>evaluate + deliver"]
         BOT[Telegram Bot]
     end
 
     subgraph "Logging Layers"
-        FILE[File logs<br/>.next/server_logs/<br/>worker_logs/]
-        DBLOG[DB ServerLog<br/>lib/services/db-logger.ts]
-        HTTP[APIRequestLog<br/>http-logger]
-        EVENTS[UnifiedEvent<br/>event stream]
-        HEALTH[SystemHealthLog<br/>metrics]
+        FILE["File logs<br/>.next/server_logs/<br/>worker_logs/"]
+        DBLOG["DB ServerLog<br/>lib/services/db-logger.ts"]
+        HTTP["APIRequestLog<br/>http-logger"]
+        EVENTS["UnifiedEvent<br/>event stream"]
+        HEALTH["SystemHealthLog<br/>metrics"]
     end
 
     subgraph "Consumers (Admin)"

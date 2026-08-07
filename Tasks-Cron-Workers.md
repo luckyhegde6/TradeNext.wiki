@@ -19,9 +19,9 @@ flowchart TD
     subgraph "Worker Queue (every 5s)"
         POLL[pollAndExecute]
         WT[(worker_tasks)]
-        POLL -->|"findFirst pending<br/>priority desc, createdAt asc"| CLAIM[updateMany claim<br/>pending → running]
+        POLL -->|"findFirst pending<br/>priority desc, createdAt asc"| CLAIM["updateMany claim<br/>pending → running"]
         CLAIM --> EXEC[executeTask]
-        EXEC --> RESULT[update task<br/>completed/failed]
+        EXEC --> RESULT["update task<br/>completed/failed"]
     end
 
     subgraph "Entry Points (spawners)"
@@ -37,7 +37,7 @@ flowchart TD
     API4 --> POLL
 
     subgraph "Observability"
-        HB[Heartbeat 60s<br/>worker_status]
+        HB["Heartbeat 60s<br/>worker_status"]
         EV[TaskEvent timeline]
         WL[Worker file logs / DB logs]
     end

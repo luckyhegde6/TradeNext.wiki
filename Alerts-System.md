@@ -9,22 +9,22 @@
 ```mermaid
 flowchart TD
     subgraph "Triggers"
-        T1[UserAlert price check<br/>cron alert_check / /api/alerts/check]
-        T2[AlertRule evaluate<br/>/api/alerts/evaluate]
-        T3[Corporate action alerts<br/>dividend/bonus/split/rights/buyback]
+        T1["UserAlert price check<br/>cron alert_check / /api/alerts/check"]
+        T2["AlertRule evaluate<br/>/api/alerts/evaluate"]
+        T3["Corporate action alerts<br/>dividend/bonus/split/rights/buyback"]
     end
 
     subgraph "Evaluation"
-        E1[filter-engine<br/>evaluateFilterGroup]
-        E2[schedule check<br/>activeHours / activeDays / cooldown]
-        E3[action: none|buy|sell|paper_trade]
+        E1["filter-engine<br/>evaluateFilterGroup"]
+        E2["schedule check<br/>activeHours / activeDays / cooldown"]
+        E3["action: none|buy|sell|paper_trade"]
     end
 
     subgraph "Delivery Manager"
-        D0[Create in-app Notification<br/>ALWAYS first]
+        D0["Create in-app Notification<br/>ALWAYS first"]
         D1[Channel 1: email / webhook / telegram]
-        D2[Channel 2 ... N<br/>incl. system-wide userId 0]
-        D3[Record AlertEvent + DeliveryLog]
+        D2["Channel 2 ... N<br/>incl. system-wide userId 0"]
+        D3["Record AlertEvent + DeliveryLog"]
     end
 
     T1 --> E1
@@ -89,15 +89,15 @@ sequenceDiagram
 
 ```mermaid
 flowchart LR
-    A[evaluateAndDeliver] --> B{Cooldown ok?<br/>rule.cooldownMinutes since lastAlert?}
+    A[evaluateAndDeliver] --> B{"Cooldown ok?<br/>rule.cooldownMinutes since lastAlert?"}
     B -->|no| Z[skip]
-    B -->|yes| C{filter-engine<br/>evaluateFilterGroup<br/>conditions against live quote}
+    B -->|yes| C{"filter-engine<br/>evaluateFilterGroup<br/>conditions against live quote"}
     C -->|false| Z
-    C -->|true| D{Schedule window?<br/>activeHours / activeDays}
+    C -->|true| D{"Schedule window?<br/>activeHours / activeDays"}
     D -->|outside| Z
-    D -->|inside| E[Build AlertEvent + message]
-    E --> F[deliverAlert: in-app Notification<br/>+ channels email/webhook/telegram]
-    F --> G[Record DeliveryLog per channel + AlertEvent]
+    D -->|inside| E["Build AlertEvent + message"]
+    E --> F["deliverAlert: in-app Notification<br/>+ channels email/webhook/telegram"]
+    F --> G["Record DeliveryLog per channel + AlertEvent"]
 ```
 
 - **Condition tree**: `FilterGroup` = `{ logic: "AND"|"OR", conditions: [FilterCondition...], groups: [FilterGroup...] }`. `FilterCondition` = `{ field, operator, value }` (40+ fields: price, change, volume, RSI, market cap, P/E, …). Reuses `lib/screener/filter-engine.ts` → **same engine that powers the Advanced Screener**.

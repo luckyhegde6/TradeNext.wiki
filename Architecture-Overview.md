@@ -10,40 +10,40 @@
 flowchart TB
     subgraph Clients
         B[Browser / React App]
-        TG[Telegram Bot @tradenext6Bot]
-        EXT[External Consumers<br/>MCP API /api/mcp]
+        TG["Telegram Bot @tradenext6Bot"]
+        EXT["External Consumers<br/>MCP API /api/mcp"]
     end
 
     subgraph "Next.js 16 (Node.js runtime)"
         subgraph Pages
-            UI[Dashboard, Markets, Portfolio,<br/>Analytics, Screener, Recommendations,<br/>Alerts, Watchlist, Admin]
+            UI["Dashboard, Markets, Portfolio,<br/>Analytics, Screener, Recommendations,<br/>Alerts, Watchlist, Admin"]
         end
         subgraph "API Routes"
-            PUB[Public APIs<br/>/api/market /api/announcements ...]
-            AUTH[Authenticated APIs<br/>/api/portfolio /api/alerts ...]
-            ADM[Admin APIs<br/>/api/admin/*]
+            PUB["Public APIs<br/>/api/market /api/announcements ..."]
+            AUTH["Authenticated APIs<br/>/api/portfolio /api/alerts ..."]
+            ADM["Admin APIs<br/>/api/admin/*"]
             MCP[MCP API 23 functions]
             SSE[SSE stream /api/prices/stream]
         end
     end
 
     subgraph "Data Ingestion"
-        NSE[NSE India APIs<br/>quotes/charts/historical/corp actions]
+        NSE["NSE India APIs<br/>quotes/charts/historical/corp actions"]
         CHART[Chartink screeners]
         TV[TradingView advancedScan]
     end
 
     subgraph "Background Systems"
-        WORKER[Worker Engine 5s poll<br/>worker_tasks queue]
-        CRON[Cron Scheduler 60s<br/>cron_jobs + heartbeat]
-        RECS[Daily Recommendations<br/>10:00 AM IST gen · 3:30 PM IST perf]
-        AI[AI Agent (OpenRouter)<br/>circuit breaker + fallback]
-        ALERT[Alert Engine<br/>rules → channels → delivery]
+        WORKER["Worker Engine 5s poll<br/>worker_tasks queue"]
+        CRON["Cron Scheduler 60s<br/>cron_jobs + heartbeat"]
+        RECS["Daily Recommendations<br/>10:00 AM IST gen · 3:30 PM IST perf"]
+        AI["AI Agent (OpenRouter)<br/>circuit breaker + fallback"]
+        ALERT["Alert Engine<br/>rules → channels → delivery"]
     end
 
     subgraph "Data Layer"
-        DB[(PostgreSQL + TimescaleDB<br/>Prisma 7 · ~80 models)]
-        CACHE[In-memory NodeCache<br/>quotes 60s · market 2m · recs 23h]
+        DB[("PostgreSQL + TimescaleDB<br/>Prisma 7 · ~80 models")]
+        CACHE["In-memory NodeCache<br/>quotes 60s · market 2m · recs 23h"]
     end
 
     B --> UI
@@ -176,10 +176,10 @@ NextAuth credentials → bcrypt → UserSession (httpOnly cookie)
 ```mermaid
 graph LR
     subgraph Netlify
-        APP[Next.js serverless<br/>Node runtime for Prisma]
+        APP["Next.js serverless<br/>Node runtime for Prisma"]
         MCP2[MCP API]
     end
-    DB2[(PostgreSQL<br/>TimescaleDB<br/>remote)]
+    DB2[("PostgreSQL<br/>TimescaleDB<br/>remote")]
     NSE2[NSE / Chartink / TradingView]
     TGBOT[Telegram Bot API]
 

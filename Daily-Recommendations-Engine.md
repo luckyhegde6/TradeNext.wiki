@@ -9,16 +9,16 @@
 ```mermaid
 flowchart TD
     subgraph Trigger
-        C1[Cron 10:00 AM IST<br/>recommendations task]
-        C2[Admin manual trigger<br/>POST /api/admin/recommendations]
+        C1["Cron 10:00 AM IST<br/>recommendations task"]
+        C2["Admin manual trigger<br/>POST /api/admin/recommendations"]
     end
 
     subgraph "Screener Phase"
         SC[runDailyScreeners]
-        S1[Chartink API<br/>POST screener/process]
-        S2[TradingView fallback<br/>advancedScan]
-        DEDUP[Deduplicate by symbol<br/>+ track screenerNames]
-        RANK[rankAndCapRecommendations<br/>top 50]
+        S1["Chartink API<br/>POST screener/process"]
+        S2["TradingView fallback<br/>advancedScan"]
+        DEDUP["Deduplicate by symbol<br/>+ track screenerNames"]
+        RANK["rankAndCapRecommendations<br/>top 50"]
     end
 
     subgraph "Persistence Phase"
@@ -29,14 +29,14 @@ flowchart TD
 
     subgraph "AI Phase"
         CB{Circuit Breaker}
-        AI[analyzeStocks<br/>batches of 5]
+        AI["analyzeStocks<br/>batches of 5"]
         CB -->|open| FALLBACK[Default HOLD]
-        AI -->|success| UPDATE[Update stocks + trackers]
+        AI -->|success| UPDATE["Update stocks + trackers"]
     end
 
     subgraph "Delivery Phase"
         CACHE[invalidateRecommendationsCache]
-        TG[Telegram broadcast<br/>broadcastToSubscribers]
+        TG["Telegram broadcast<br/>broadcastToSubscribers"]
     end
 
     C1 --> executeTask
