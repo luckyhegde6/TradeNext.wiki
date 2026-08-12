@@ -15,6 +15,9 @@ Welcome to the **TradeNext** wiki — architecture & subsystem documentation for
 | [Monitoring & Logging](Monitoring-And-Logging) | DB-backed logs (serverless-safe), worker file logs, monitoring API tabs, AI monitoring, unified events, health metrics | `lib/services/db-logger.ts`, `lib/services/worker/worker-logger.ts`, `lib/services/ai/ai-monitoring.ts`, `app/api/admin/monitoring/route.ts`, `app/api/admin/ai/monitoring/route.ts`, `lib/services/unifiedEventService.ts`, `lib/services/systemHealthService.ts` |
 | [Alerts System](Alerts-System) | Price alerts (simple), rule engine (FilterGroup), delivery channels (email/webhook/telegram/in-app), events & delivery logs | `lib/alerts/alert-engine.ts`, `lib/alerts/delivery/index.ts`, `lib/alerts/delivery/{email,webhook,telegram}.ts`, `app/api/alerts/*` |
 | [F&O Analytics](F&O-Analytics) | F&O positions dashboard (`/fo`), option chain viewer, expiry calendar, Greeks, P&L — plus the NSE **option-chain-v3** migration & parsers | `app/fo/`, `app/components/fo/*`, `lib/services/nse-fo-api.ts`, `app/api/fo/*` |
+| [Stock Screener](Stock-Screener) | Chartink integration (117-rule registry, live `/screener/process` fetch, row normalization & calculations), Chartink-primary + TradingView-fallback source chain, capture/extraction tooling, DB persistence, API routes | `lib/services/chartink*.ts`, `lib/services/chartink-scans/*.json`, `scripts/chartink-capture/*`, `lib/services/tradingview-service.ts`, `lib/screener/*`, `app/api/screener/*` |
+| [Market Analytics](Market-Analytics) | `/markets/analytics` — 14 sections (advance/decline, corporate info/announcements/events/actions, insider trading, results comparison, block/bulk/short-sell deals, movers), `?tab=` deep-linking, 20s polling, NSE server-proxy pattern | `app/components/MarketAnalyticsTabs.tsx`, `app/components/analytics/*`, `app/api/nse/*` |
+| [Admin Console](Admin-Console) | `/admin` role gate, 24-section sidebar, utils/telegram sub-consoles, subsystems admins can drive (AI, cron ledger, workers, monitoring, ingestion, users), 28 admin API route groups | `app/admin/layout.tsx`, `app/admin/*`, `app/api/admin/*` |
 
 ## Guides (for users)
 
@@ -25,6 +28,7 @@ Welcome to the **TradeNext** wiki — architecture & subsystem documentation for
 
 ## What's New
 
+- **Aug 13 2026** — Wiki docs added for the **Stock Screener** (Chartink logic + all 117 rules + calculations + data extraction), **Market Analytics** (14 sections & how they work) and the **Admin Console** (features & access). See [Stock Screener](Stock-Screener), [Market Analytics](Market-Analytics), [Admin Console](Admin-Console).
 - **v3.7.0 (Aug 13 2026)** — F&O Analytics UI complete + NSE **option-chain-v3** migration (`nse-fo-api.ts` rewritten with pure parsers, `type=Indices|Stocks`, top-level `filtered`, empty-`{}` strike guard) + MCP `getOptionChain`/`getFoExpiries` (**28 functions**). See [F&O Analytics](F&O-Analytics).
 - **v3.6.4 (Aug 12 2026)** — IPO **Issue Size** (shares/lot · ₹/lot), NSE events feed widget, AI IPO report v2 (JSON), MCP `getIpoAnalysis`/`getIpoIssueDetail`/`getNseEvents`, Telegram `/ipo` `/ipo-analysis` `/events`.
 - **v3.6.3 (Aug 12 2026)** — Direction-aware target/SL evaluation (ITC SELL bug) + Recommendations page redesign (sections sidebar, IPO status sections).
