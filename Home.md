@@ -14,6 +14,20 @@ Welcome to the **TradeNext** wiki — architecture & subsystem documentation for
 | [Tasks, Cron & Workers](Tasks-Cron-Workers) | CronJob scheduling, WorkerTask queue, worker engine loop, heartbeat, task orchestration, task actions | `lib/services/worker/worker-engine.ts`, `lib/services/worker/worker-service.ts`, `lib/services/worker/task-orchestrator.ts`, `app/api/admin/workers/*`, `app/api/admin/cron/route.ts` |
 | [Monitoring & Logging](Monitoring-And-Logging) | DB-backed logs (serverless-safe), worker file logs, monitoring API tabs, AI monitoring, unified events, health metrics | `lib/services/db-logger.ts`, `lib/services/worker/worker-logger.ts`, `lib/services/ai/ai-monitoring.ts`, `app/api/admin/monitoring/route.ts`, `app/api/admin/ai/monitoring/route.ts`, `lib/services/unifiedEventService.ts`, `lib/services/systemHealthService.ts` |
 | [Alerts System](Alerts-System) | Price alerts (simple), rule engine (FilterGroup), delivery channels (email/webhook/telegram/in-app), events & delivery logs | `lib/alerts/alert-engine.ts`, `lib/alerts/delivery/index.ts`, `lib/alerts/delivery/{email,webhook,telegram}.ts`, `app/api/alerts/*` |
+| [F&O Analytics](F&O-Analytics) | F&O positions dashboard (`/fo`), option chain viewer, expiry calendar, Greeks, P&L — plus the NSE **option-chain-v3** migration & parsers | `app/fo/`, `app/components/fo/*`, `lib/services/nse-fo-api.ts`, `app/api/fo/*` |
+
+## Guides (for users)
+
+| Page | Covers |
+|------|--------|
+| [Getting Started](Getting-Started) | Join → admin approval → login, password-reset flow, linking Telegram (@tradenext6Bot) |
+| [New User Guide](User-Guide) | Screenshot tour: dashboard, recommendations, portfolio, alerts, F&O, first-time checklist |
+
+## What's New
+
+- **v3.7.0 (Aug 13 2026)** — F&O Analytics UI complete + NSE **option-chain-v3** migration (`nse-fo-api.ts` rewritten with pure parsers, `type=Indices|Stocks`, top-level `filtered`, empty-`{}` strike guard) + MCP `getOptionChain`/`getFoExpiries` (**28 functions**). See [F&O Analytics](F&O-Analytics).
+- **v3.6.4 (Aug 12 2026)** — IPO **Issue Size** (shares/lot · ₹/lot), NSE events feed widget, AI IPO report v2 (JSON), MCP `getIpoAnalysis`/`getIpoIssueDetail`/`getNseEvents`, Telegram `/ipo` `/ipo-analysis` `/events`.
+- **v3.6.3 (Aug 12 2026)** — Direction-aware target/SL evaluation (ITC SELL bug) + Recommendations page redesign (sections sidebar, IPO status sections).
 
 ## How to Use These Docs
 
