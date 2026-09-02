@@ -158,6 +158,35 @@ NextAuth credentials → bcrypt → UserSession (httpOnly cookie)
 | Recommendations | `recommendationsCache` | — | 23h (invalidated on writes) |
 | Recommendation history | `recommendationsCache` | — | 6h |
 | Performance list | `recommendationsCache` | — | 15m |
+| **Log/audit queue** | SQLite `wb_*` (sql.js in-memory) | — | 14-day TTL (v3.22.0) |
+
+### 4.1 Leader Election (v3.22.0)
+
+Scanning/batch workers, the SQLite sync, and scheduler timers are **single-writer** — coordinated so a multi-instance Netlify cold-start burst reconciles to ONE writer per role instead of multiplying Prisma ops ~5–10×.
+
+`lib/services/leader.ts` (`LeaderRole` = `cron-daemon` | `worker` | `sqlite-sync`):
+- Single-writer lock on a `worker_status` row (`leader-<role>` + heartbeat, **5-min staleness**).
+- **DB down → fail-open to a local leader**; re-elect on recovery.
+- `acquireLeaderLock`: create-path genuine non-conflict/unavailable errors **rethrow** (never silently stand down); generic `updateMany` claim-race failures **stand down**; DB-unavailable returns **true** (fail-open).
+
+### 4.2 Write-Behind Log Store (v3.22.0)
+
+SQLite (sql.js in-memory) is the **primary durable log store** — API/log/audit rows enqueue here (0 Prisma ops) and are drained on a 15-min leader-gated flush:
+
+```
+enqueueWriteBehind -> SQLite wb_* (api_request / server_log / audit_log)
+  -> drainWriteBehind (up to 250 x 8 = 2000 rows)
+  -> isWbImportant filter
+        api_request  : is_anomaly / is_rate_limited / status_code>=500 / has error_message
+        server_log   : level error|warn ONLY
+        audit_log    : AUTH|JOIN|PASSWORD|ADMIN|SESSION|LOGIN|LOGOUT prefix,
+                       or suffix _FAILED/_BLOCKED/_REJECTED, or response_status>=400 w/ error
+  -> ONE createMany promotes the important subset (~1 op each)
+  -> bulk info/api rows stay SQLite-only (0 Prisma ops) -> pruneWriteBehind (14-day TTL)
+```
+
+- Net Prisma ops target **< 1000/day** (createMany = 1 op via `$allOperations`).
+- `lastPromoted` / `lastRetained` surfaced in stats + the admin DB-Health "Last Flush" UI.
 
 ---
 
@@ -188,7 +217,7 @@ graph LR
     APP --> TGBOT
 ```
 
-- **Prod**: Netlify (serverless, Node runtime). Background loops (worker/cron) run on a long-lived process and **auto-start lazily** on first admin engine GET.
+- **Prod**: Netlify running the Next.js app as a **persistent Node server** (in-process node-cron daemon, no serverless scheduled functions). Background loops (worker/cron) auto-start `instrumentation.ts`; multi-instance cold-start bursts are de-duplicated by **leader election** (v3.22.0) so only ONE instance syncs SQLite / schedules crons / runs the flush timer.
 - **Dev**: `npm run local` → Docker PostgreSQL + Redis, app on host port 3000.
 
 ---
