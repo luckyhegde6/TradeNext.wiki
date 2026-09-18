@@ -218,6 +218,14 @@ graph LR
 ```
 
 - **Prod**: Netlify running the Next.js app as a **persistent Node server** (in-process node-cron daemon, no serverless scheduled functions). Background loops (worker/cron) auto-start `instrumentation.ts`; multi-instance cold-start bursts are de-duplicated by **leader election** (v3.22.0) so only ONE instance syncs SQLite / schedules crons / runs the flush timer.
+- **Predeploy mirror-preservation (v3.40.3)**: the production build command is
+  `node scripts/predeploy/preserve-mirror.mjs && npx prisma generate && npm run quickbuild`. The guard
+  calls the LIVE `POST /api/admin/predeploy/preserve` (`x-deploy-guard-token` vs 64-hex
+  `DEPLOY_GUARD_TOKEN`, `timingSafeEqual` + admin-session fallback) which: (1) snapshots the SQLite
+  mirror (persist + export + Blobs upload), (2) writes a versioned backup
+  (`backups/sqlite-mirror-<ISO>.sqlite`, keep 5, 200 MiB cap), (3) drains SQLite → Prisma ONLY when the
+  P6003 plan-limit breaker is CLOSED (mode `backed_up` on hold), (4) audits `ADMIN_DB_SYNC`. Modes
+  `pushed | backed_up | skipped`; **soft-fail exit 0** — the deploy is never blocked by the guard.
 - **Dev**: `npm run local` → Docker PostgreSQL + Redis, app on host port 3000.
 
 ---

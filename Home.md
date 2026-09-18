@@ -28,6 +28,7 @@ Welcome to the **TradeNext** wiki — architecture & subsystem documentation for
 
 ## What's New
 
+- **v3.40.3 (Sep 19 2026)** — **Predeploy mirror-preservation guard**: the production Netlify build now calls the live app (`POST /api/admin/predeploy/preserve`) before `quickbuild` to snapshot, versioned-backup (Blobs `backups/sqlite-mirror-<ISO>.sqlite`, keep 5) and breaker-gated drain of the SQLite mirror, so a deploy can never cold-start with an empty mirror (P6003 plan-limit hold). Soft-fail exit 0. See [Architecture Overview](Architecture-Overview).
 - **Aug 13 2026** — Wiki docs added for the **Stock Screener** (Chartink logic + all 117 rules + calculations + data extraction), **Market Analytics** (14 sections & how they work) and the **Admin Console** (features & access). See [Stock Screener](Stock-Screener), [Market Analytics](Market-Analytics), [Admin Console](Admin-Console).
 - **v3.7.0 (Aug 13 2026)** — F&O Analytics UI complete + NSE **option-chain-v3** migration (`nse-fo-api.ts` rewritten with pure parsers, `type=Indices|Stocks`, top-level `filtered`, empty-`{}` strike guard) + MCP `getOptionChain`/`getFoExpiries` (**28 functions**). See [F&O Analytics](F&O-Analytics).
 - **v3.6.4 (Aug 12 2026)** — IPO **Issue Size** (shares/lot · ₹/lot), NSE events feed widget, AI IPO report v2 (JSON), MCP `getIpoAnalysis`/`getIpoIssueDetail`/`getNseEvents`, Telegram `/ipo` `/ipo-analysis` `/events`.
