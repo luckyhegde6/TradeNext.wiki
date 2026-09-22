@@ -1,9 +1,9 @@
 # Jev & the TradeNext Decision Engine
 
-> **Status**: Research (docs) — engine design proposed in [ph22](https://github.com/luckyhegde6/TradeNext/blob/main/docs/designDoc/ph22-laya-decision-engine-design.md); implementation pending spec + plan approval
+> **Status**: **Docs-only reference** — Jev is NOT implemented. The TradeNext decision engine is built on its local Apache-2.0 counterpart **Laya** (see [Decision Engine](Decision-Engine) + [Laya → JS Porting Guide](Laya-Porting-Guide)). This page documents the Jev concepts (primitives, confidence routing, SDK) that motivated the engine.
 > **Source of truth**: https://docs.typesafe.ai · https://huggingface.co/convaiinnovations/laya
 
-Jev is TypeSafe AI's **System One decision model** — a hosted, non-text-generative model that turns a **state** plus **atomic questions** into typed answers with calibrated probabilities. TradeNext plans to use it (and its local open-source counterpart **Laya**) behind a small provider-agnostic decision layer (`lib/services/decision/`) for fast, cheap, auditable judgments.
+Jev is TypeSafe AI's **System One decision model** — a hosted, non-text-generative model that turns a **state** plus **atomic questions** into typed answers with calibrated probabilities. It documents the design language of TradeNext's decision layer (`lib/services/decision/`, Laya-based): Choice/Score/Noul primitives, confidence-gated ACT/REVIEW/ESCALATE routing.
 
 ---
 
@@ -147,12 +147,15 @@ sequenceDiagram
 
 | Link | Purpose |
 |------|---------|
+| [Decision Engine](Decision-Engine) | **The implemented engine** — Laya-based architecture + how it powers daily recommendations, Swing, IPO, stock AI analysis and watchlist |
+| [Laya → JS Porting Guide](Laya-Porting-Guide) | How the Laya Python runtime is ported to TypeScript (what references what) |
 | [ph22 design doc](https://github.com/luckyhegde6/TradeNext/blob/main/docs/designDoc/ph22-laya-decision-engine-design.md) | Engine design: lifecycle, API, tests, rollout |
 | [docs/jev.md](https://github.com/luckyhegde6/TradeNext/blob/main/docs/jev.md) | Full Jev reference (contract, primitives, from-scratch guide) |
-| [docs/jev-tradenext-integration.md](https://github.com/luckyhegde6/TradeNext/blob/main/docs/jev-tradenext-integration.md) | TradeNext SDK integration guide |
-| [docs/laya.md](https://github.com/luckyhegde6/TradeNext/blob/main/docs/laya.md) | Laya — the local Apache-2.0 counterpart |
+| [docs/jev-tradenext-integration.md](https://github.com/luckyhegde6/TradeNext/blob/main/docs/jev-tradenext-integration.md) | TradeNext SDK integration guide (reference only) |
+| [docs/laya.md](https://github.com/luckyhegde6/TradeNext/blob/main/docs/laya.md) | Laya — the local Apache-2.0 counterpart (implementation basis) |
 | [TypeSafe docs](https://docs.typesafe.ai) | Authoritative docs (primitives, patterns, SDK) |
 | [Laya model card](https://huggingface.co/convaiinnovations/laya) | Local model weights + spec |
+| [NandhaKishorM/laya](https://github.com/NandhaKishorM/laya) | Laya source repo (implementation basis) |
 
 ---
 
