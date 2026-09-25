@@ -1,8 +1,8 @@
 # Laya → JS Porting Guide (ph22)
 
-> **Status**: Implementation basis — the TradeNext decision engine is built on **Laya** (local). Jev stays a **docs-only reference** (see [Jev & the Decision Model](Jev-Decision-Model)).
+> **Status**: Implementation basis — the TradeNext decision engine is built on **Laya** (local). **P0–P3 port + minimal `system_one` decode are IMPLEMENTED and committed (v3.41.3)**; real forward behind `DECISION_LAYA_REAL=1`, mock default. Jev stays a **docs-only reference** (see [Jev & the Decision Model](Jev-Decision-Model)).
 > **Source repo (canonical)**: [`NandhaKishorM/laya`](https://github.com/NandhaKishorM/laya) — v0.3.6, main `c7527708` · Apache-2.0
-> **Source of truth**: `docs/designDoc/ph22-laya-js-extraction-plan.md` + `docs/laya.md` + `memory.md` §1 in the TradeNext repo (+ `scripts/spike-laya/` verdict when it lands)
+> **Source of truth**: `docs/designDoc/ph22-laya-js-extraction-plan.md` + `docs/laya.md` + `memory.md` §1 in the TradeNext repo (+ `scripts/spike-laya/` **VERDICT APPROVE — split graphs, v3.40.8**)
 
 This guide documents **how the Python code of `NandhaKishorM/laya` is extracted to JavaScript** for in-process use by TradeNext: what references what, what was ported, what could not be ported (and why), and how parity is kept.
 
@@ -53,11 +53,11 @@ After the port there are **exactly two** things still needing a runtime:
 - Python: `AutoTokenizer.from_pretrained(<checkpoint>/tokenizer)`.
 - JS: `@huggingface/tokenizers` (WASM) loads the **same serialized `tokenizer.json`** → identical token IDs → `build_sequence` produces byte-identical prompts. This is the *parity contract* — never reimplement tokenization by hand.
 
-### 3b. Backbone (`DecisionModel`) → whole-model ONNX export
+### 3b. Backbone (`DecisionModel`) → **two chained ONNX graphs** (spike VERDICT APPROVE)
 - Python builds: `AutoModel.from_pretrained(cfg["encoder"], attn_implementation="sdpa")` inside `DecisionModel` (encoder + `type_emb` Embedding(3,d) + 2-layer TransformerEncoder head + `scorer` + `act_head`).
-- JS: one-time export of the **entire `DecisionModel` to a single ONNX graph** (encoder + head + gather + scorer + act_head, dynamic axes) → `onnxruntime-node`.
-- This is the path `mizorewww/laya-coreml` validated (CoreML export, **189/189 answer parity**).
-- Whole-model footprint: English/typed = 421M params, multilingual = 322M. FP32 ≈ 1.6–1.7 GB, **FP16 ≈ 843 MB**, INT8 ≈ 420 MB.
+- JS: **SPLIT graphs, chained** — an `encoder_q8` ONNX `InferenceSession` followed by a `head_q8` `InferenceSession` per forward (`onnxruntime-node`; lazy singleton + crypto shape probe). This is what `scripts/spike-laya/` VERDICT APPROVE picked over a single whole-model export (chain median 2316 ms, RSS ≈ 611 MB; chained INT8 ≈ 503 MB).
+- Parity reference: `mizorewww/laya-coreml` validated CoreML export at **189/189 answer parity**; the JS suites assert the same methodology, with the full ≥189-case fixture parity contract landing in P4–P6.
+- Footprint: English/typed = 421M params, multilingual = 322M. FP32 ≈ 1.6–1.7 GB, FP16 ≈ 843 MB, **INT8 ≈ 503 MB (chained pair)**.
 
 ---
 
@@ -112,6 +112,8 @@ flowchart LR
 | P4 | `agent.ts` full `system_one` + thin `layaProvider` | End-to-end fixture parity + decision-engine tests |
 | P5 | Router + shortlist + presets wiring | Router/shortlist tests; provider env paths |
 | P6 | Docs + verification sweep | `tsc`, `lint`, `test`, `quickbuild`, e2e |
+
+**Status (v3.41.3):** **P0 ✓** (spike VERDICT APPROVE — split graphs) · **P1 ✓** (pure-TS ports) · **P2 ✓** (WASM tokenizer, v1 special-ids parity) · **P3 ✓** (chained ONNX forward, lazy singleton, crypto probe) · **P4 partial ✓** (minimal `system_one` decode in `agent.ts` + real provider behind `DECISION_LAYA_REAL=1`; full fixture parity pending) · **P5 pending** (shortlist + per-surface wiring) · **P6 pending** (final sweep on wiring)
 
 ---
 

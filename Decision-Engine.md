@@ -1,6 +1,6 @@
 # Decision Engine (Laya-based, ph22)
 
-> **Status**: Design + Laya extraction docs (research done) · engine code **pending spec/plan 16 approval + P0 spike** · Jev = docs-only reference
+> **Status**: **IMPLEMENTED & COMMITTED (v3.41.0 → v3.41.3)** — engine core + POC A/B (spec 16), monitoring + admin Decision Engine tab (v3.41.1), recommendations plan-limit fallbacks (v3.41.2), and the **real Laya inference runtime P1–P3 + real provider path** (spec 18 · v3.41.3). Real forward live behind `DECISION_LAYA_REAL=1` (chained 503 MB `encoder_q8 → head_q8` ONNX); default = Laya **mock**, byte-identical. Jev = docs-only reference. P4–P6 (full ≥189-case parity fixtures, shortlist wiring) pending.
 > **Source of truth**: `docs/designDoc/ph22-laya-decision-engine-design.md` in the TradeNext repo
 > **Port mechanics**: see [Laya → JS Porting Guide](Laya-Porting-Guide)
 
@@ -29,7 +29,7 @@ flowchart LR
 **Numbered flow**
 
 1. Caller builds a `state` (string / JSON / array) + atomic `questions[]` (choice/score/noul with instructions + criteria).
-2. `client.evaluate()` selects the provider from `DECISION_PROVIDER=laya|typesafe|auto|none` (default `none` → engine inert).
+2. `client.evaluate()` selects the provider from `DECISION_PROVIDER=none|laya` (unknown → warn + coerce to `none`); default `laya` → Laya provider (mock; engine inert only when `none`). `DECISION_LAYA_REAL=1` switches the Laya provider to the **real** local forward; the mock stays byte-identical.
 3. Provider evaluates questions **in parallel against the same state** (speculative fan-out — latency barely grows with question count).
 4. Answers: `{ choice, probabilities[], confidence }` · `{ score, probabilities[], confidence }` · `{ noul }`.
 5. `confidence` from probability shape (peaked = confident, flat = uncertain).
@@ -103,7 +103,7 @@ Model footprints: english/typed 421M (ModernBERT-large, 512/1024 tok), multiling
 ## Rollout & safety
 
 - **Inert by default**: `DECISION_PROVIDER=none` → all callers fall back to existing rule-based paths; rollback = remove env.
-- **Progressive**: engine core → `DECISION_POC_ENABLED=true` → per-surface wiring flags → admin panel.
+- **Progressive**: engine core (v3.41.0) ✓ → POC A/B on screener + Swing `gateAutoGenerate` under `DECISION_POC_ENABLED` (off = byte-identical) ✓ → real Laya inference behind `DECISION_LAYA_REAL=1` (v3.41.3) ✓ → full per-surface wiring flags (pending).
 - **No DB schema changes**: audit-tag only (`DECISION_EVALUATED`, `DECISION_PROVIDER_FALLBACK`); optional `DecisionLog` add-only, TTL-pruned (plan-limit P6003 discipline).
 - **Isolated + mocked**: every provider mocked in tests; dependency risk (onnxruntime-node, tokenizer WASM) contained behind `lib/services/decision/`.
 
