@@ -235,9 +235,9 @@ Different task types need different indices (`stock_sync` → NIFTY TOTAL MARKET
 
 ---
 
-## Dec 2026: fault isolation planning (Spec 51, DRAFT)
+## Dec 2026: fault isolation (Spec 51 baseline implemented)
 
-The three admin consoles `/admin/utils/tasks`, `/admin/utils/workers` and `/admin/utils/cron` currently share failure modes: a single rejected fetch can blank a page, an idle/not-started worker is treated like an error, and the engine `GET` used to start services before authenticating (now fixed). Spec 51 drafts (not implemented) compare:
+The three admin consoles `/admin/utils/tasks`, `/admin/utils/workers` and `/admin/utils/cron` used to share failure modes: a single rejected fetch could blank a page, an idle/not-started worker was treated like an error, and the engine `GET` started services before authenticating. Spec 51 (baseline implemented 2026-12-13) compared:
 
 - **A** independent per-panel fetches with local loading/error/empty states and retry;
 - **B** an optional partial-result aggregate status endpoint;
@@ -250,7 +250,7 @@ The three admin consoles `/admin/utils/tasks`, `/admin/utils/workers` and `/admi
 - **I** session-expiry handling;
 - **J** freshness / "last known" indicators.
 
-Recommended order: client resilience (A+C+F+J+I) → server truth and mirror metadata → optional aggregate endpoint (B). Open questions (idle semantics, engine GET behavior, `isRunning` truth source, `Run Now` model, mirror trust age, aggregate need, auth UX, polling, badge vocabulary) block final implementation.
+Implemented baseline (2026-12-13): **A** independent per-panel fetches, **C** resilient fetch helper (`resilientAdminFetch`: timeout/abort, GET-only bounded retry, sanitized errors, 401 detection, never throws), **F** idle/standby/not-started as neutral states, **J** last-known data retained, **I** 401 redirect to `/auth/signin?expired=1` with "Login expired". **D** is partially applied (two-step Start/Stop confirmation, disabled while pending). **E** baseline mirror fallback is applied to the admin status GET routes when the mirror is fresh (5 min), with `X-Data-Source`/`X-Data-Age-Ms` headers. **B** (aggregate endpoint) was declined; **G** is an invariant; **H** uses structured logs. Product answers: async `Run Now` (requeue + 202 `{queued:true}`, worker drains), per-panel baseline, workers polling backoff preserved, literal badge kinds. **Q1 idle semantics is still open**; `isRunning` combines live worker + cron-daemon state but not leader freshness; mirror age is a boolean-derived `0`.
 
 ![Workers](images/13-admin-workers.png)
 
