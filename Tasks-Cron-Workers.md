@@ -213,8 +213,8 @@ TradeNext targets **serverless platforms (Netlify/Vercel) and single VPS** with 
 ### 6.2 Why `updateMany` claim for task pickup?
 `findFirst` + `updateMany({ where: { status: "pending" } })` gives **atomic, compare-and-swap style claiming**. Two worker nodes polling simultaneously can't double-run a task: only one `updateMany` wins.
 
-### 6.3 Why lazy auto-start on `/admin/workers/engine` GET?
-Production cron jobs must run without anyone clicking "Start". The first admin request to the engine endpoint boots both loops. The `autoStarted` module flag prevents double-start. **Caveat:** on fully serverless platforms (Netlify Functions), long-lived `setInterval` processes may be killed between requests — the engine is reliable on a persistent Node host (VPS, always-on server), which is the deployment model for the worker/cron features.
+### 6.3 Why lazy auto-start on `/admin/workers/engine` GET? (superseded Dec 2026)
+Production cron jobs must run without anyone clicking "Start". Historically the first admin request to the engine endpoint booted both loops, with an `autoStarted` module flag preventing double-start. **This was removed (Spec 52 round 3):** the GET now authenticates first and is side-effect free, returning live `isWorkerRunning()` + `getCronDaemonStatus()`; the `autoStarted` latch was not live truth (it stayed true after stop and even when no leader lock was acquired). Boot startup remains in `instrumentation.ts` on every runtime, and POST `start`/`stop` still controls the engine explicitly. **Caveat:** on fully serverless platforms (Netlify Functions), long-lived `setInterval` processes may be killed between requests — the engine is reliable on a persistent Node host (VPS, always-on server), which is the deployment model for the worker/cron features.
 
 ### 6.4 Why default `indexName` injection in `checkScheduledJobs`?
 Different task types need different indices (`stock_sync` → NIFTY TOTAL MARKET, `corp_actions` → NIFTY 50). Rather than trusting every cron config, the scheduler **injects the default** if the payload doesn't specify one. This is also the fix behind v1.12.1.
@@ -234,6 +234,29 @@ Different task types need different indices (`stock_sync` → NIFTY TOTAL MARKET
 | Stale tasks | `maintenance`/`cleanup` task deletes completed/failed/cancelled tasks + events + API logs older than N days |
 
 ---
+
+## Dec 2026: fault isolation planning (Spec 51, DRAFT)
+
+The three admin consoles `/admin/utils/tasks`, `/admin/utils/workers` and `/admin/utils/cron` currently share failure modes: a single rejected fetch can blank a page, an idle/not-started worker is treated like an error, and the engine `GET` used to start services before authenticating (now fixed). Spec 51 drafts (not implemented) compare:
+
+- **A** independent per-panel fetches with local loading/error/empty states and retry;
+- **B** an optional partial-result aggregate status endpoint;
+- **C** a shared fetch helper with timeout/abort, bounded retry and response validation;
+- **D** read-only status separated from control actions with confirmation and disabled states;
+- **E** SQLite-first fallback with explicit `DEGRADED`/`UNKNOWN` and source/age labels;
+- **F** `idle`, `standby`, `not-started` treated as valid states;
+- **G** cross-page independence;
+- **H** request ids + structured logs + audit for controls;
+- **I** session-expiry handling;
+- **J** freshness / "last known" indicators.
+
+Recommended order: client resilience (A+C+F+J+I) → server truth and mirror metadata → optional aggregate endpoint (B). Open questions (idle semantics, engine GET behavior, `isRunning` truth source, `Run Now` model, mirror trust age, aggregate need, auth UX, polling, badge vocabulary) block final implementation.
+
+![Workers](images/13-admin-workers.png)
+
+![Cron](images/14-admin-cron.png)
+
+![Tasks](images/15-admin-tasks.png)
 
 ## 8. Agent Hints
 

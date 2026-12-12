@@ -3,6 +3,8 @@
 > **Status**: **IMPLEMENTED & COMMITTED (v3.41.0 → v3.41.3)** — engine core + POC A/B (spec 16), monitoring + admin Decision Engine tab (v3.41.1), recommendations plan-limit fallbacks (v3.41.2), and the **real Laya inference runtime P1–P3 + real provider path** (spec 18 · v3.41.3). Real forward live behind `DECISION_LAYA_REAL=1` (chained 503 MB `encoder_q8 → head_q8` ONNX); default = Laya **mock**, byte-identical. Jev = docs-only reference. P4–P6 (full ≥189-case parity fixtures, shortlist wiring) pending.
 > **Source of truth**: `docs/designDoc/ph22-laya-decision-engine-design.md` in the TradeNext repo
 > **Port mechanics**: see [Laya → JS Porting Guide](Laya-Porting-Guide)
+>
+> **Dec 2026 correction (source-verified):** current repo source shows no verified callers of `lib/services/decision/` and no Laya provider wiring on the production prediction path. Production Daily/Swing predictions use `lib/services/ai/{recommendation-agent,swing-agent,fallbackAnalysis}` + `recommendationLevelEvaluator`. The implemented admin surface today is **Decision Engine Tuning (Spec 50)** at `/admin/decision-engine-tuning` (`Secret.metadata` persistence, `select`/`slider`/`input`/`chart`, honest `INSUFFICIENT DATA`) — see [[Explainers and Screenshots]]. Treat the "powers five surfaces" claim below as historical/unverified against current code until re-confirmed.
 
 TradeNext adds a **provider-agnostic decision layer** built on Laya's System One paradigm: a `state` + atomic questions → **typed answers (choice / score / noul) + calibrated probabilities + confidence**, in-process and free. This page explains the engine architecture and how it powers decisions across five TradeNext surfaces.
 

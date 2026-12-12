@@ -85,6 +85,19 @@ All are protected by `getCurrentUser()` + `role === "admin"` checks, use
 
 ---
 
+## Dec 2026 updates
+
+The navigation table above predates these additions; the sidebar also includes **Decision Tuning** (`/admin/decision-engine-tuning`) and **Notifications** (`/admin/utils/notifications`) under the utils console.
+
+- **Decision Engine Tuning (Spec 50).** Admin page plus five routes (`config`, `metrics`, `validate`, `apply`, `rollback`). Uses `select`, `slider`, numeric `input` and `chart`; persists runtime parameters in `Secret.metadata` under `decision_engine_tuning` with a transactional version check, audit tags and rollback-as-new-version. The feature flag is disabled by default and the page honestly reports `INSUFFICIENT DATA` because current rows have no per-version attribution.
+- **Outbound notifications.** `/admin/utils/notifications` lists per-recipient sends from `OutboundNotification` (Telegram, in-app, alerts, admin) with filters, retry and cancel. `GET/PATCH /api/admin/notifications` now Zod-validates input, and `from`/`to` filters apply to both the SQLite mirror and Prisma.
+- **Guard matrix (verified).** Admin role on `/api/cache`, `/api/ingest/run`, `/api/ingest/from-zip`, `/api/admin/nse/results-comparison`, `/api/admin/db-health` and `/api/admin/db-usage`; signed-in user on `/api/alerts/check` (non-admins only their own alerts; admins keep the global scan); `DELETE /api/alerts` now exists and is ownership-scoped. `from-zip` is confined to `dailyUploads/zip` (lexical; symlink resolution is a follow-up).
+- **Worker engine state.** `GET /api/admin/workers/engine` authenticates first and returns live `isWorkerRunning()` + `getCronDaemonStatus()`; the old `autoStarted` latch and pre-auth auto-start are gone.
+- **Resilience planning (Spec 51, DRAFT).** Capability, spec and plan for making Tasks/Workers/Cron fault-isolated and independently operational: per-panel fetches, resilient fetch helper, valid idle/standby states, mirror fallback markers, status/control separation. Awaiting product clarification.
+- **Explainers.** Full-page Chrome captures and plain-language guides live in [`docs/explainers/`](https://github.com/luckyhegde6/TradeNext/tree/main/docs/explainers); see [[Explainers and Screenshots]].
+
+![Admin dashboard](images/10-admin-dashboard.png)
+
 ## Agent Hints
 
 - **Never put admin routes behind the global middleware** — auth is enforced in

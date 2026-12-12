@@ -252,6 +252,20 @@ erDiagram
 
 ---
 
+## Dec 2026 lifecycle update (Spec 53)
+
+Source-verified changes to how trackers surface and retire:
+
+- **Same-day visibility.** `GET /api/recommendations/performance` accepts `includeToday` (default `true`); the old next-day exclusion now applies only when `includeToday=false`.
+- **Swing read surface.** `scope=swing` projects existing `SwingSignal` rows read-only into the Performance list (`category: "swing"`, mapped analysis action, rejection reason, return %, confidence, `analysisMode`). `scope=daily` (default) keeps the tracker ledger.
+- **Run promotion.** When a new Daily or Swing run's symbol set is known, prior active trackers absent from it become `closed` (idempotent, bounded); still-picked symbols stay active. Swing trackers are written through to Prisma immediately and the performance cache is invalidated, so they no longer wait for the 6-hour mirror push.
+- **Expiry.** Active Daily trackers older than `TRACKER_MAX_AGE_DAYS = 90` become `expired`; Swing keeps its existing 45-day expiry. The 360-day archive sweep is unchanged.
+- **Performance UI.** Status vocabulary now covers `active`/`tracking`/`target_achieved`/`stop_loss_hit`/`expired`/`closed`; confidence is rounded to one decimal; the `analysisMode` column renders; the `tracking` filter queries both `active` and legacy `tracking`.
+
+**Honest limit:** current rows carry no `paramSetId`, so these metrics are aggregate only and cannot prove that a parameter change improved outcomes.
+
+![Recommendations performance](images/16-recommendations-performance.png)
+
 ## 8. Agent Hints
 
 - **Entry point**: `executeRecommendations` / `executeRecommendationPerformance` in `lib/services/worker/worker-service.ts` (dynamic-import the service to avoid circular deps).
